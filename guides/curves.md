@@ -183,3 +183,20 @@ Application rules such as physical operating ranges or acceptable response shape
   describes shape-preserving interpolation and the Fritsch–Butland rules.
 - [LAPACK least-squares drivers](https://www.netlib.org/lapack/lug/node27.html)
   describes QR-based least squares.
+
+## Inverse lookup
+
+Use `curve.solve(y)` to find the x coordinates whose curve value matches y:
+
+```ts
+const curve = Curve.polynomial({ coefficients: [4, -4, 1], domain: [0, 4] });
+curve.solve(1); // [1, 3]
+curve.solve(0); // [2], a turning-point solution
+curve.solve(-1); // []
+```
+
+The result is a frozen, sorted array of distinct coordinates in the selected backend (`number` or Decimal). Searches stay within the declared domain, including its endpoints, regardless of the extrapolation policy. Piecewise shared boundaries belong to the segment on the right; a discontinuity is not a root. Fits use the same method on their compiled curve. Scalar strings and backend-native values are accepted, as for `evaluate()`.
+
+A constant interval at the requested value has infinitely many solutions and throws `MathError` with code `INVALID_INPUT` and field `y`. An ordinary target outside the curve's range returns `[]`. Applications requiring exactly one inverse can check the returned array's length.
+
+Inversion splits polynomials at derivative roots and interpolation curves at their knots, then bisects monotone intervals. This is a numerical search: roots within tolerance are merged and values close to a turning point may resolve to that point. `solve(y, { tolerance, maxIterations })` controls the search. Tolerance must be strictly between zero and one; it controls relative x accuracy (absolute near zero), interval-relative residual comparisons and root merging. It defaults to the factory's rank tolerance (`1e-12` for numbers; `1e-(precision-8)` for decimal). The default iteration limit is 256 per root; exhaustion throws `NON_CONVERGENCE`. Increase it when requesting more than roughly 75 decimal digits. Backend arithmetic failures propagate as `NUMERIC_FAILURE`. Solver settings are runtime options and are not part of serialized curve definitions.

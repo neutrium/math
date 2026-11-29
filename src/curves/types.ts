@@ -8,10 +8,20 @@ export interface FitDiagnostics<T>
 	readonly rSquared: T | undefined; readonly iterations: number; readonly converged: true;
 	readonly warnings: readonly string[];
 }
+export interface SolveOptions
+{
+	/** Relative x tolerance; also an absolute tolerance near zero. Defaults to the backend rank tolerance. */
+	readonly tolerance?: Scalar;
+	/** Bisection iterations per root; defaults to 256. */
+	readonly maxIterations?: number;
+}
+
 export interface CurveInstance<T>
 {
 	evaluate(x: Scalar | T): T;
 	derivative(x: Scalar | T): T;
+	/** Sorted distinct solutions within the domain. No match returns []; constant solution intervals throw. */
+	solve(y: Scalar | T, options?: SolveOptions): readonly T[];
 	toDefinition(): CurveDefinition;
 	toJSON(): CurveJSON;
 }

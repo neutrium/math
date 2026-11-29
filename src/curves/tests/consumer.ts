@@ -68,3 +68,13 @@ Curve.piecewise({ segments: [request] });
 piecewiseOptions.segments.push(definition);
 // @ts-expect-error At least the segments field must be provided.
 Curve.piecewise({});
+
+// Inverse lookup preserves each curve backend's scalar type.
+const inverseNumberCurve = Curve.polynomial({ coefficients: [0, 1], domain: [0, 1] });
+const inverseNumbers: readonly number[] = inverseNumberCurve.solve(.5);
+// @ts-expect-error Solver iteration limits are numbers.
+inverseNumberCurve.solve(.5, { maxIterations: '10' });
+
+const inverseDecimals: readonly Decimal[] = DecimalCurve.fromDefinition(inverseNumberCurve.toDefinition()).solve('.5');
+// @ts-expect-error Number inverse coordinates are not Decimal values.
+const wrongInverseBackend: readonly Decimal[] = inverseNumbers;

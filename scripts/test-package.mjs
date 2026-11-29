@@ -52,6 +52,9 @@ try
 		}
 		const curve = Curve.interpolate({ method: 'pchip', points: [[0, 40], [2, 32], [4, 20]] });
 		assert.equal(curve.evaluate(2), 32);
+		assert.deepEqual(curve.solve(32), [2]);
+		assert.deepEqual(Curve.polynomial({ coefficients: [4, -4, 1], domain: [0, 4] }).solve(1), [1, 3]);
+		assert.deepEqual(DecimalCurve.polynomial({ coefficients: [0, 1], domain: [0, 1] }).solve('.5').map(x => x.toString()), ['0.5']);
 		assert.equal(Curve.fromJSON(JSON.stringify(curve)).evaluate(2), 32);
 		assert.equal(DecimalCurve.polynomial({ coefficients: ['.1', '.2'], domain: [0, 1] }).evaluate('.1').toString(), '0.12');
 		assert.equal(normalizeCurveSpecification(curve.toDefinition()).kind, 'interpolation');

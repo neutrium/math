@@ -1,9 +1,10 @@
 import { createCurveContext, type CurveArithmetic, type CurvePolicy, type Evaluator } from './context.js';
 import { createEquationCompiler } from './equations.js';
+import { createCurveSolver } from './inversion.js';
 import { createFitter } from './fitting.js';
 import { MathError, fields, invalid, normalizeCurveDefinition, normalizeCurveSpecification, normalizeFitSpecification } from './validation.js';
 import type { Scalar, CurveDefinition, CurveSpecification, CurveJSON, FitOptions, FitSpecification, PolynomialDefinition, PowerLawDefinition, InterpolationOptions, PiecewiseOptions } from './definition-types.js';
-import type { CurveFactory, CurveInstance, FitResult, CompilationResult } from './types.js';
+import type { CurveFactory, CurveInstance, FitResult, CompilationResult, SolveOptions } from './types.js';
 
 /**
  * Construct curves with the supplied arithmetic instance, without cloning or configuring it.
@@ -15,6 +16,7 @@ export function createCurveFactory<T>(arithmetic: CurveArithmetic<T>, policy: Cu
 	const context = createCurveContext(arithmetic, policy);
 	const { add, sub, mul, cmp, n, zero, checked } = context;
 	const equation = createEquationCompiler(context);
+	const solve = createCurveSolver(context, equation);
 
 	class CompiledCurve implements CurveInstance<T>
 	{
@@ -68,6 +70,11 @@ export function createCurveFactory<T>(arithmetic: CurveArithmetic<T>, policy: Cu
 		derivative(x: Scalar | T): T
 		{
 			return this.#at(x, true);
+		}
+
+		solve(y: Scalar | T, options?: SolveOptions): readonly T[]
+		{
+			return solve(this.#definition, y, options);
 		}
 
 		toDefinition(): CurveDefinition
